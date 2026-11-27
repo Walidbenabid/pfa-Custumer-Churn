@@ -862,11 +862,12 @@ def simuler_donnees(n: int, graine: int) -> pd.DataFrame:
     """Portefeuille SIMULÉ de démonstration. Les résultats du rapport
     s'obtiennent en important client_churn.csv (mode Import CSV)."""
     rng = np.random.default_rng(graine)
-    age = np.clip(rng.normal(40, 13, n), 18, 78).round(0)
-    anciennete = np.clip(rng.exponential(48, n), 1, 200).round(0)
-    nb_produits = rng.choice([1, 2, 3, 4], n, p=[0.42, 0.33, 0.17, 0.08])
-    solde = np.clip(rng.lognormal(8.3, 1.0, n), 0, 250000).round(0)
-    nb_trans = np.clip(rng.poisson(14, n) + (nb_produits - 1) * 4, 0, None)
+    age = np.clip(rng.normal(40, 13, n), 18, 78).round(0)  # Âge : loi normale (moyenne 40, écart-type 13), bornée entre 18 et 78 ans
+    anciennete = np.clip(rng.exponential(48, n), 1, 200).round(0)  # Ancienneté (mois) : loi exponentielle de moyenne 48 → beaucoup de clients récents
+    nb_produits = rng.choice([1, 2, 3, 4], n, p=[0.42, 0.33, 0.17, 0.08]) # Nombre de produits : loi discrète sur {1,2,3,4} avec probabilités fixées
+    solde = np.clip(rng.lognormal(8.3, 1.0, n), 0, 250000).round(0)  # Solde moyen : loi log-normale (asymétrique, comme un vrai solde), plafonné à 250 000
+    nb_trans = np.clip(rng.poisson(14, n) + (nb_produits - 1) * 4, 0, None)  # Transactions : loi de Poisson (moyenne 14) + 4 transactions par produit supplémentaire
+    # Variables binaires : loi de Bernoulli (1 = oui, 0 = non)
     bbm = rng.binomial(1, 0.52, n)
     sal = rng.binomial(1, 0.46, n)
     cred = rng.binomial(1, 0.22, n)
